@@ -6,7 +6,7 @@ macOS window animation, the way NSWindow was meant to behave, on every app.
 
 ## Why
 
-macOS 26 introduced a new scale and fade animation for opening and closing windows.
+macOS 26/27 introduced a new scale and fade animation for opening and closing windows.
 Unfortunately, each app decides for itself whether to use it, and even Apple's own apps
 don't agree. Mail always animates. Safari never does. Most others fall somewhere in between.
 
