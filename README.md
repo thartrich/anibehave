@@ -14,29 +14,21 @@ AniBehave is a tiny menu bar app that gives every app's windows the same Mail-st
 scale and fade when a window opens, and when you press ⌘W or ⌘Q.
 It doesn't change other apps. It draws a short, click-through picture of the window on top.
 
-## The purple dot
-
-AniBehave needs Screen Recording permission, because the animation is a picture of the
-window. macOS shows the purple recording indicator in the menu bar every time it takes one,
-on each open, close and quit. There's no way around this, and AniBehave doesn't try to
-hide it. Nothing is sent anywhere, and nothing records between animations: each picture is
-kept only for the length of its animation. (The one exception is the Debug Log option, off
-by default, which saves the last close's pictures to ~/Library/Logs/AniBehave-close/.)
-
 ## Build and run
 
-1. In Terminal, clone the repo and build:
+1. Install Apple's command line tools if you haven't: `xcode-select --install`
+2. In Terminal, clone the repo and build:
    ```
    git clone https://github.com/thartrich/anibehave.git
    cd anibehave
    bash build.sh
    ```
-2. Move `AniBehave.app` to /Applications and open it. A window icon appears in the menu bar.
-3. Allow it in System Settings > Privacy & Security:
+3. Move `AniBehave.app` to /Applications and open it. A window icon appears in the menu bar.
+4. Allow it in System Settings > Privacy & Security:
    - **Accessibility** (to see windows open and catch ⌘W / ⌘Q)
    - **Screen Recording** (to take the picture it animates)
    Then quit it from its menu bar icon and open it again.
-4. To start it at login: System Settings > General > Login Items > add AniBehave.
+5. To start it at login: System Settings > General > Login Items > add AniBehave.
 
 ## Keep the permissions when you rebuild
 
@@ -147,6 +139,15 @@ reading their menus happens in the background, and an app that never answers is 
 - Screenshots use an older capture call that Apple removed from the macOS 15 SDK; the app
   falls back to ScreenCaptureKit if macOS 27 no longer has it, which is slower and may lag.
 - macOS may ask you to re-approve Screen Recording every so often.
+
+## The purple dot
+
+AniBehave needs Screen Recording permission, because the animation is a picture of the
+window. macOS shows the purple recording indicator in the menu bar every time it takes one,
+on each open, close and quit. There's no way around this, and AniBehave doesn't try to
+hide it. Nothing is sent anywhere, and nothing records between animations: each picture is
+kept only for the length of its animation. (The one exception is the Debug Log option, off
+by default, which saves the last close's pictures to ~/Library/Logs/AniBehave-close/.)
 
 ## License
 
