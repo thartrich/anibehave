@@ -25,19 +25,18 @@ by default, which saves the last close's pictures to ~/Library/Logs/AniBehave-cl
 
 ## Build and run
 
-1. Install Apple's command line tools if you haven't: `xcode-select --install`
-2. In Terminal, clone the repo and build:
+1. In Terminal, clone the repo and build:
    ```
    git clone https://github.com/thartrich/anibehave.git
    cd anibehave
    bash build.sh
    ```
-3. Move `AniBehave.app` to /Applications and open it. A window icon appears in the menu bar.
-4. Allow it in System Settings > Privacy & Security:
+2. Move `AniBehave.app` to /Applications and open it. A window icon appears in the menu bar.
+3. Allow it in System Settings > Privacy & Security:
    - **Accessibility** (to see windows open and catch ⌘W / ⌘Q)
    - **Screen Recording** (to take the picture it animates)
    Then quit it from its menu bar icon and open it again.
-5. To start it at login: System Settings > General > Login Items > add AniBehave.
+4. To start it at login: System Settings > General > Login Items > add AniBehave.
 
 ## Keep the permissions when you rebuild
 
