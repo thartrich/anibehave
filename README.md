@@ -14,6 +14,15 @@ AniBehave is a tiny menu bar app that gives every app's windows the same Mail-st
 scale and fade when a window opens, and when you press ⌘W or ⌘Q.
 It doesn't change other apps. It draws a short, click-through picture of the window on top.
 
+## The purple dot
+
+AniBehave needs Screen Recording permission, because the animation is a picture of the
+window. macOS shows the purple recording indicator in the menu bar every time it takes one,
+on each open, close and quit. There's no way around this, and AniBehave doesn't try to
+hide it. Nothing is sent anywhere, and nothing records between animations: each picture is
+kept only for the length of its animation. (The one exception is the Debug Log option, off
+by default, which saves the last close's pictures to ~/Library/Logs/AniBehave-close/.)
+
 ## Build and run
 
 1. Install Apple's command line tools if you haven't: `xcode-select --install`
