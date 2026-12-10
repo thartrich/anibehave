@@ -13,7 +13,7 @@ enum Config {
 
     // MARK: Scale. 1.0 is the window's real size.
     static let openScaleFrom: CGFloat = 0.97   // a new window grows from this size to 1.0
-    static let closeScaleTo: CGFloat = 0.97    // a closing window shrinks from 1.0 to this size
+    static let closeScaleTo: CGFloat = 0.98    // a closing window shrinks from 1.0 to this size
 
     // Opacity a new window starts at (0 = invisible).
     static let openOpacityFrom: Float = 0.0
