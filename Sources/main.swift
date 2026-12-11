@@ -84,6 +84,9 @@ final class ClosePictures: @unchecked Sendable {
     var shape: CGImage?
     var cover: (CGImage, CGRect)?
     var screen: CGImage?   // debug log only
+    /// Another window lies over part of this one (it's closing from behind), so its picture
+    /// goes just above it, under the windows in front, rather than on top of everything.
+    var underOthers = false
 }
 
 /// Runs its body once: the first of the pictures arriving, or the capture timeout.
@@ -568,6 +571,26 @@ enum Geo {
             if let n = (w[kCGWindowNumber as String] as? NSNumber)?.uint32Value { ids.insert(n) }
         }
         return ids
+    }
+
+    /// True if another app's window (a normal window or a floating panel, not the Dock or the
+    /// menu bar) lies over part of window `wid`.
+    static func isUnderOtherWindows(_ wid: CGWindowID, frame: CGRect) -> Bool {
+        guard let list = CGWindowListCopyWindowInfo([.optionOnScreenAboveWindow], wid) as? [[String: Any]]
+        else { return false }
+        let myPID = ProcessInfo.processInfo.processIdentifier
+        let area = frame.insetBy(dx: 2, dy: 2)
+        for w in list {
+            guard (w[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value != myPID,
+                  let layer = (w[kCGWindowLayer as String] as? NSNumber)?.intValue, layer >= 0, layer < 20,
+                  ((w[kCGWindowAlpha as String] as? NSNumber)?.doubleValue ?? 1) > 0,
+                  let d = w[kCGWindowBounds as String] as? NSDictionary,
+                  let r = CGRect(dictionaryRepresentation: d as CFDictionary),
+                  r.width >= 2, r.height >= 2, r.intersects(area)
+            else { continue }
+            return true
+        }
+        return false
     }
 
     /// An app's normal windows straight from the window server (no waiting on the app),
@@ -1213,13 +1236,34 @@ final class Overlay {
 
     /// Put the picture on screen now, at full size and opacity, and make sure it's drawn
     /// before anything else happens (used for close and quit, before the keystroke goes through).
-    func showNow() {
+    func showNow(above wid: CGWindowID? = nil) {
         let placed = win.frame
-        win.orderFrontRegardless()
+        if let wid, placeJustAbove(wid) {
+            // In place: under whatever is in front of the closing window.
+        } else {
+            win.level = .floating
+            win.orderFrontRegardless()
+        }
         if win.frame != placed { win.setFrame(placed, display: false) }
         win.displayIfNeeded()
         CATransaction.flush()
         if !Overlay.live.contains(where: { $0 === self }) { Overlay.live.append(self) }
+    }
+
+    /// Put the picture directly above window `wid` (another app's), at the normal window level,
+    /// so windows in front of it stay in front. Checks with the window server that it worked;
+    /// if not, the caller puts it on top as before.
+    private func placeJustAbove(_ wid: CGWindowID) -> Bool {
+        win.level = .normal
+        win.order(.above, relativeTo: Int(wid))
+        let mine = CGWindowID(win.windowNumber)
+        guard mine != 0,
+              let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]]
+        else { return true }
+        let ids = list.compactMap { ($0[kCGWindowNumber as String] as? NSNumber)?.uint32Value }
+        // The list runs front to back. If either window isn't in it, there's nothing to check.
+        guard let me = ids.firstIndex(of: mine), let it = ids.firstIndex(of: wid) else { return true }
+        return me < it
     }
 
     /// Runs `body` once the screen has refreshed `frames` times since now, so a picture just
@@ -2470,7 +2514,12 @@ final class Engine {
                 guard let p = pics?[i], let img = p.window else { continue }
                 if let overlay = Overlay(image: img.0, imageRect: img.1, frame: t.frame, cover: p.cover,
                                          look: p.look, exactCorners: true, shape: p.shape) {
-                    overlay.showNow()
+                    if p.underOthers {
+                        overlay.showNow(above: t.wid)
+                        Log.write("\(tag): window is behind another, closing it in place")
+                    } else {
+                        overlay.showNow()
+                    }
                     lateCovers.attach(i, overlay)
                     shots.append(Shot(wid: t.wid, title: t.title, overlay: overlay))
                 }
@@ -2535,6 +2584,7 @@ final class Engine {
                     DispatchQueue.concurrentPerform(iterations: 2) { k in
                         if k == 0 {
                             p.look = Capture.looksNow(j.wid, rect: j.frame)
+                            p.underOthers = Geo.isUnderOtherWindows(j.wid, frame: j.frame)
                         } else {
                             p.window = Capture.windowNow(j.wid, frame: j.frame)
                             if let w = p.window {

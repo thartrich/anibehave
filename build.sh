@@ -1,5 +1,6 @@
 #!/bin/bash
-# Builds "AniBehave.app" next to this script. Needs the Xcode Command Line Tools.
+# Builds "AniBehave.app" next to this script, plus "AniBehave-<version>.dmg" to install it by
+# dragging (and to attach to a GitHub Release). Needs the Xcode Command Line Tools.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -55,6 +56,23 @@ fi
 
 echo "Done: $(pwd)/$APP"
 
+# Disk image: AniBehave.app next to a shortcut to /Applications, to install by dragging.
+# Its name takes the version in Info.plist (CFBundleShortVersionString).
+VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Info.plist 2>/dev/null || echo 1.0)"
+DMG="AniBehave-${VERSION}.dmg"
+echo "Making $DMG…"
+STAGE_DIR="$(mktemp -d)"
+mkdir -p "$STAGE_DIR/AniBehave"
+ditto "$APP" "$STAGE_DIR/AniBehave/$APP"
+ln -s /Applications "$STAGE_DIR/AniBehave/Applications"
+rm -f "$DMG"
+if hdiutil create -volname "AniBehave" -srcfolder "$STAGE_DIR/AniBehave" -fs HFS+ -format UDZO -ov "$DMG" >/dev/null; then
+  echo "Disk image: $(pwd)/$DMG"
+else
+  echo "Couldn't make the disk image. The app itself built fine."
+fi
+rm -rf "$STAGE_DIR"
+
 # bash build.sh --install: also quit the running AniBehave, put this build in
 # /Applications in its place and open it.
 if [ "${1:-}" = "--install" ]; then
@@ -70,5 +88,5 @@ if [ "${1:-}" = "--install" ]; then
   open "/Applications/AniBehave.app"
   echo "Installed and opened: /Applications/AniBehave.app"
 else
-  echo "Move it to /Applications, then open it. (Or run: bash build.sh --install)"
+  echo "Open $DMG and drag AniBehave to Applications. (Or run: bash build.sh --install)"
 fi

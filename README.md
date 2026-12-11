@@ -14,7 +14,27 @@ AniBehave is a tiny menu bar app that gives every app's windows the same Mail-st
 scale and fade when a window opens, and when you press ⌘W or ⌘Q.
 It doesn't change other apps. It draws a short, click-through picture of the window on top.
 
-## Build and run
+## Install
+
+1. Download the latest `AniBehave-<version>.dmg` from this repo's
+   [Releases](https://github.com/thartrich/anibehave/releases) page.
+2. Open it and drag **AniBehave** onto **Applications**.
+3. Open AniBehave from Applications. It isn't notarized by Apple, so the first time macOS
+   says it "Not Opened" because Apple could not verify it. Click **Done**, then go to System
+   Settings > Privacy & Security, scroll down to the line about AniBehave and click
+   **Open Anyway**, enter your password, and click **Open**. (On recent macOS,
+   Control-clicking the app and choosing Open no longer skips this.) You only do this once.
+4. A window icon appears in the menu bar. Allow it in System Settings > Privacy & Security:
+   - **Accessibility** (to see windows open and catch ⌘W / ⌘Q)
+   - **Screen Recording** (to take the picture it animates)
+   Then quit it from its menu bar icon and open it again.
+5. To start it at login: System Settings > General > Login Items > add AniBehave.
+
+To update, quit AniBehave, drag the new version onto Applications and replace the old one.
+
+The release build is for Apple silicon Macs.
+
+## Build it yourself
 
 1. Install Apple's command line tools if you haven't: `xcode-select --install`
 2. In Terminal, clone the repo and build:
@@ -23,12 +43,21 @@ It doesn't change other apps. It draws a short, click-through picture of the win
    cd anibehave
    bash build.sh
    ```
-3. Move `AniBehave.app` to /Applications and open it. A window icon appears in the menu bar.
-4. Allow it in System Settings > Privacy & Security:
-   - **Accessibility** (to see windows open and catch ⌘W / ⌘Q)
-   - **Screen Recording** (to take the picture it animates)
-   Then quit it from its menu bar icon and open it again.
-5. To start it at login: System Settings > General > Login Items > add AniBehave.
+   This makes `AniBehave.app` and `AniBehave-<version>.dmg` next to it.
+3. Open the DMG and drag AniBehave onto Applications (a build you made yourself opens without
+   the step 3 warning above), or run `bash build.sh --install` to build, replace the one in
+   /Applications and open it in one go.
+4. Allow Accessibility and Screen Recording as in step 4 above.
+
+## Make a release
+
+1. Raise the version in `Info.plist` (`CFBundleShortVersionString`, for example `1.1`).
+2. Run `bash build.sh` on the Mac that has the signing certificate (see below), so the release
+   keeps the same signature and people's permissions carry over when they update.
+3. On GitHub: Releases > Draft a new release. Make a tag like `v1.1`, add a few words on what
+   changed, attach `AniBehave-1.1.dmg`, and click Publish release.
+
+The DMG itself stays out of the repo (`.gitignore` skips it); it only goes on the release.
 
 ## Keep the permissions when you rebuild
 
